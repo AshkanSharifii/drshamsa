@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}بارگذاری فایل{% endblock %}
+{% block content %}
+
+<div class="container-fluid">
+    <div class="row justify-content-center align-items-center" style="min-height: 70vh;">
+        <div class="col-lg-8">
+            <div class="card text-center mb-4">
+                <div class="card-body p-5">
+                    <form method="post" enctype="multipart/form-data" id="uploadForm"> {# Added id="uploadForm" #}
+                        <div id="upload-area">
+                            <i class="bi bi-cloud-arrow-up-fill text-primary" style="font-size: 6rem;"></i>
+                            <h1 class="card-title mt-4 mb-3">بارگذاری فایل گزارش جامع</h1>
+                            <p class="text-muted mb-4">
+                                فایل اکسل (.xlsx) خود را به اینجا بکشید یا برای انتخاب کلیک کنید.
+                            </p>
+                        </div>
+                        <input type="file" class="d-none" name="file" id="file" accept=".xlsx"> {# Removed required #}
+                        <button class="btn btn-primary btn-lg mt-4 px-5" type="submit">
+                            <i class="bi bi-arrow-repeat me-2"></i> پردازش و بارگذاری
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card text-center">
+                <div class="card-body p-5">
+                    <h2 class="card-title mb-3">یا وارد کردن از طریق لینک گوگل شیت</h2>
+                    <p class="text-muted mb-4">
+                        لینک عمومی گوگل شیت خود را وارد کنید.
+                    </p>
+                    <div class="input-group mb-3">
+                        <input type="url" class="form-control" id="googleSheetUrl" placeholder="مثال: https://docs.google.com/spreadsheets/d/..." required>
+                        <button class="btn btn-success" type="button" id="importFromUrlBtn">
+                            <i class="bi bi-link-45deg me-2"></i> وارد کردن از URL
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

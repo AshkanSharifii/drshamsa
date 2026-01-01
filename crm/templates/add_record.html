@@ -1,0 +1,141 @@
+<form method="post" id="addRecordForm" action="/add-record" class="no-spinner"> {# Added id and no-spinner class #}
+    <div class="accordion" id="addRecordAccordion">
+
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="headingOne">
+                <button class="accordion-button" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne">
+                    <i class="bi bi-person-badge-fill me-2"></i> بخش اول: اطلاعات هویتی بیمار
+                </button>
+            </h2>
+            <div id="collapseOne" class="accordion-collapse collapse show" aria-labelledby="headingOne"
+                data-bs-parent="#addRecordAccordion">
+                <div class="accordion-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="patient_name" class="form-label">نام بیمار <span
+                                    class="text-danger">*</span></label>
+                            <input type="text" id="patient_name" name="patient_name" class="form-control"
+                                required>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="patient_number" class="form-label">شماره بیمار</label>
+                            <input type="text" id="patient_number" name="patient_number" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="national_code" class="form-label">کد ملی</label>
+                            <input type="text" id="national_code" name="national_code" class="form-control">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="headingTwo">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo">
+                    <i class="bi bi-calendar-check-fill me-2"></i> بخش دوم: اطلاعات ویزیت
+                </button>
+            </h2>
+            <div id="collapseTwo" class="accordion-collapse collapse" aria-labelledby="headingTwo"
+                data-bs-parent="#addRecordAccordion">
+                <div class="accordion-body">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="visit_date" class="form-label">تاریخ مراجعه <span
+                                    class="text-danger">*</span></label>
+                            <input type="text" id="visit_date" name="visit_date" class="form-control persian-date-picker" placeholder="مثال: 1402/01/01" required>
+                        </div>
+                        <div class="col-md-3">
+                            <label for="visit_time" class="form-label">ساعت نوبت</label>
+                            <input type="time" id="visit_time" name="visit_time" class="form-control">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="duration_minutes" class="form-label">مدت زمان (دقیقه)</label>
+                            <input type="number" id="duration_minutes" name="duration_minutes" class="form-control">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="visit_type" class="form-label">نوع ویزیت</label>
+                            <input type="text" id="visit_type" name="visit_type" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="visit_status" class="form-label">وضعیت ویزیت</label>
+                            <input type="text" id="visit_status" name="visit_status" class="form-control">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="acquisition_channel_id" class="form-label">روش آشنایی</label>
+                            <select id="acquisition_channel_id" name="acquisition_channel_id" class="form-select">
+                                <!-- Options will be loaded dynamically by JavaScript -->
+                                <option value="">انتخاب کنید...</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label for="referrer_name" class="form-label">نام معرف</label>
+                            <input type="text" id="referrer_name" name="referrer_name" class="form-control">
+                        </div>
+                        <div class="col-12">
+                            <label for="services" class="form-label">خدمات ارائه شده</label>
+                            <textarea id="services" name="services" class="form-control" rows="2"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label for="products" class="form-label">کالاهای فروخته شده</label>
+                            <textarea id="products" name="products" class="form-control" rows="2"></textarea>
+                        </div>
+                        <div class="col-12">
+                            <label for="description" class="form-label">توضیحات تکمیلی</label>
+                            <textarea id="description" name="description" class="form-control" rows="2"></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="headingThree">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse"
+                    data-bs-target="#collapseThree" aria-expanded="false" aria-controls="collapseThree">
+                    <i class="bi bi-cash-coin me-2"></i> بخش سوم: اطلاعات مالی (مبالغ به ریال)
+                </button>
+            </h2>
+            <div id="collapseThree" class="accordion-collapse collapse" aria-labelledby="headingThree"
+                data-bs-parent="#addRecordAccordion">
+                <div class="accordion-body">
+                    <div class="row g-3">
+                        <div class="col-md-4">
+                            <label for="service_income" class="form-label">درآمد خدمات</label>
+                            <input type="number" id="service_income" name="service_income" class="form-control" value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="product_income" class="form-label">درآمد کالاها</label>
+                            <input type="number" id="product_income" name="product_income" class="form-control" value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="total_discounts" class="form-label">مجموع تخفیف‌ها</label>
+                            <input type="number" id="total_discounts" name="total_discounts" class="form-control" value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="patient_debt" class="form-label">بدهی بیمار</label>
+                            <input type="number" id="patient_debt" name="patient_debt" class="form-control" value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="pos_payment" class="form-label">پرداخت با کارتخوان</label>
+                            <input type="number" id="pos_payment" name="pos_payment" class="form-control" value="0">
+                        </div>
+                        <div class="col-md-4">
+                            <label for="total_payments" class="form-label">مجموع پرداختی‌ها</label>
+                            <input type="number" id="total_payments" name="total_payments" class="form-control" value="0">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="col-12 mt-4 text-end">
+        <button type="submit" class="btn btn-primary btn-lg">
+            <i class="bi bi-check-circle-fill me-2"></i> ثبت نهایی رکورد
+        </button>
+    </div>
+</form>

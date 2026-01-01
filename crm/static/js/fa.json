@@ -1,0 +1,24 @@
+{
+    "sEmptyTable": "هیچ داده‌ای در جدول وجود ندارد",
+    "sInfo": "نمایش _START_ تا _END_ از _TOTAL_ ردیف",
+    "sInfoEmpty": "نمایش 0 تا 0 از 0 ردیف",
+    "sInfoFiltered": "(فیلتر شده از _MAX_ ردیف)",
+    "sInfoPostFix": "",
+    "sInfoThousands": ",",
+    "sLengthMenu": "نمایش _MENU_ ردیف",
+    "sLoadingRecords": "در حال بارگذاری...",
+    "sProcessing": "در حال پردازش...",
+    "sSearch": "جستجو:",
+    "sZeroRecords": "هیچ ردیفی یافت نشد",
+    "oPaginate": {
+        "sFirst": "اول",
+        "sLast": "آخر",
+        "sNext": "بعدی",
+        "sPrevious": "قبلی"
+    },
+    "oAria": {
+        "sSortAscending": ": فعال‌سازی مرتب‌سازی صعودی",
+        "sSortDescending": ": فعال‌سازی مرتب‌سازی نزولی"
+    }
+}
+
