@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}مدیریت کانال‌های جذب{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h3 mb-0">مدیریت کانال‌های جذب</h1>
+</div>
+
+<div class="row g-4">
+    <div class="col-lg-4">
+        <div class="card position-sticky" style="top: 2rem;">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="bi bi-plus-circle-fill me-2"></i>افزودن کانال جدید</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="post" action="{{ url_for('add_channel') }}">
+                    <div class="mb-3">
+                        <label for="channel_name" class="form-label">نام کانال</label>
+                        <input type="text" class="form-control" id="channel_name" name="channel_name"
+                            placeholder="مثلا: اینستاگرام، معرفی دوستان" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="bi bi-plus-lg"></i> افزودن کانال
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0"><i class="bi bi-list-ul me-2"></i>لیست کانال‌های موجود</h5>
+            </div>
+            <div class="card-body p-0">
+                {% if channels %}
+                <ul class="list-group list-group-flush">
+                    {% for channel in channels %}
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <div>
+                            <span id="channel-name-{{ channel.id }}">{{ channel.name }}</span>
+                            <br>
+                            <small class="text-muted">ایجاد شده در: {{ channel.created_at | jalali }}</small>
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-outline-primary edit-channel-btn" data-bs-toggle="modal"
+                                data-bs-target="#editChannelModal-{{ channel.id }}" data-channel-id="{{ channel.id }}"
+                                data-channel-name="{{ channel.name }}">
+                                <i class="bi bi-pencil-fill"></i>
+                            </button>
+                            <button class="btn btn-sm btn-outline-danger delete-channel-btn" data-bs-toggle="modal"
+                                data-bs-target="#deleteChannelModal-{{ channel.id }}"
+                                data-channel-id="{{ channel.id }}">
+                                <i class="bi bi-trash-fill"></i>
+                            </button>
+                        </div>
+                    </li>
+
+                    <!-- Edit Channel Modal -->
+                    <div class="modal fade" id="editChannelModal-{{ channel.id }}" tabindex="-1" aria-hidden="true"
+                        data-bs-backdrop="false" data-bs-keyboard="false">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">ویرایش کانال</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <form action="{{ url_for('update_channel', channel_id=channel.id) }}" method="post">
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            <label for="edit_channel_name_{{ channel.id }}" class="form-label">نام جدید
+                                                کانال</label>
+                                            <input type="text" class="form-control"
+                                                id="edit_channel_name_{{ channel.id }}" name="new_name"
+                                                value="{{ channel.name }}" required>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary"
+                                            data-bs-dismiss="modal">انصراف</button>
+                                        <button type="submit" class="btn btn-primary">ذخیره تغییرات</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Delete Channel Modal -->
+                    <div class="modal fade" id="deleteChannelModal-{{ channel.id }}" tabindex="-1" aria-hidden="true"
+                        data-bs-backdrop="false" data-bs-keyboard="false">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <h5 class="modal-title">تایید حذف</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"
+                                        aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body">
+                                    <p>آیا از حذف کانال "<strong>{{ channel.name }}</strong>" اطمینان دارید؟</p>
+                                    <p class="text-danger"><small>توجه: بیمارانی که به این کانال مرتبط هستند، پس از حذف
+                                            کانال، فیلد کانال جذب آن‌ها خالی (NULL) خواهد شد.</small></p>
+                                </div>
+                                <div class="modal-footer">
+                                    <form action="{{ url_for('delete_channel', channel_id=channel.id) }}" method="post">
+                                        <button type="button" class="btn btn-secondary"
+                                            data-bs-dismiss="modal">انصراف</button>
+                                        <button type="submit" class="btn btn-danger">حذف</button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </ul>
+                {% else %}
+                <p class="text-center text-muted p-4">هیچ کانال جذبی برای نمایش وجود ندارد. اولین کانال را اضافه کنید!
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

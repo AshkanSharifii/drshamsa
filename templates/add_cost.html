@@ -1,0 +1,49 @@
+<div class="card">
+    <div class="card-header">
+        <h1 class="h3 mb-0 text-center">ثبت هزینه جدید</h1>
+    </div>
+    <div class="card-body">
+        <form method="post" id="addCostForm" action="{{ url_for('add_cost') }}">
+            <div class="row">
+                <div class="col-12 col-md-6 mb-3">
+                    <label for="category" class="form-label">سرفصل هزینه</label>
+                    <input type="text" class="form-control" id="category" name="category"
+                        placeholder="مثلا: تبلیغات دیجیتال" required>
+                </div>
+                <div class="col-12 col-md-6 mb-3">
+                    <label for="cost_type" class="form-label">نوع هزینه</label>
+                    <select class="form-select" id="cost_type" name="cost_type">
+                        <option value="Detailed">هزینه تفکیکی</option>
+                        <option value="Sell-out">Sell-out</option>
+                        <option value="Sell-in">Sell-in</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <label for="amount" class="form-label">مبلغ (به ریال)</label>
+                <div class="input-group">
+                    <input type="number" class="form-control" id="amount" name="amount"
+                        placeholder="مثلا: 5000000" required min="0">
+                    <span class="input-group-text">ریال</span>
+                </div>
+            </div>
+
+            <div class="mb-3" id="related-channel-group" style="display: none;">
+                <label for="related_channel_id" class="form-label">کانال جذب مرتبط</label>
+                <select class="form-select" id="related_channel_id" name="channel_id">
+                    <option value="">انتخاب کنید (اختیاری)</option>
+                    {% for channel in channels %}
+                    <option value="{{ channel.id }}">{{ channel.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="d-grid">
+                <button type="submit" class="btn btn-primary btn-lg">
+                    <i class="fas fa-check-circle me-2"></i> ثبت هزینه
+                </button>
+            </div>
+        </form>
+    </div>
+</div>

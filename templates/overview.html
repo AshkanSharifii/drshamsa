@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}نمای کلی داده‌ها{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="h2 mb-0">نمای کلی داده‌های بارگذاری شده</h1>
+</div>
+
+<p class="text-muted mb-4">
+    خلاصه‌ای از تمام شیت‌های موجود در فایل اکسل شما. برای مشاهده جزئیات روی هر بخش کلیک کنید.
+</p>
+
+{% if summary %}
+<div class="accordion" id="overviewAccordion">
+    {% for name, data in summary.items() %}
+    <div class="accordion-item">
+        <h2 class="accordion-header" id="heading-{{ loop.index }}">
+            <button class="accordion-button {% if not loop.first %}collapsed{% endif %}" type="button"
+                data-bs-toggle="collapse" data-bs-target="#collapse-{{ loop.index }}"
+                aria-expanded="{% if loop.first %}true{% else %}false{% endif %}"
+                aria-controls="collapse-{{ loop.index }}">
+                <i class="bi bi-file-earmark-spreadsheet-fill me-2"></i>
+                <strong>شیت: {{ name }}</strong>
+                <span class="ms-auto me-3 badge bg-secondary fw-normal">
+                    {{ data.rows }} سطر &times; {{ data.cols }} ستون
+                </span>
+            </button>
+        </h2>
+        <div id="collapse-{{ loop.index }}" class="accordion-collapse collapse {% if loop.first %}show{% endif %}"
+            aria-labelledby="heading-{{ loop.index }}" data-bs-parent="#overviewAccordion">
+            <div class="accordion-body", style="width: 1180px">
+                <h5 class="mb-3">پیش‌نمایش داده‌ها (۵ سطر اول)</h5>
+
+                <div class="table-responsive">
+                    {% if name == 'Sheet1' %}
+                    <table class="table table-sm table-striped table-bordered" >
+                        <thead>
+                            <tr>
+                                {% for col in data.patient_preview_columns %}
+                                <th>{{ col }}</th>
+                                {% endfor %}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in data.patient_preview_data %}
+                            <tr>
+                                {% for col in data.patient_preview_columns %}
+                                <td>
+                                    {% set val = row.get(col, '') %}
+
+                                    {% if col == 'نام بیمار' %}
+                                    <strong>{{ val }}</strong>
+                                    {% set national_code = row.get('کد ملی', '') %}
+                                    {% if national_code and national_code|string != 'nan' %}
+                                    <small class="text-muted d-block">(کد ملی: {{ national_code }})</small>
+                                    {% endif %}
+                                    {% else %}
+                                    {{ val }}
+                                    {% endif %}
+                                </td>
+                                {% endfor %}
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                    {% else %}
+                    {{ data.html|safe }}
+                    {% endif %}
+                </div>
+
+                <hr class="my-4">
+                <h5 class="mb-3">نوع داده ستون‌ها (Data Types)</h5>
+                <div class="table-responsive">
+                    {{ data.dtypes|safe }}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card text-center py-5">
+    <div class="card-body">
+        <i class="bi bi-file-earmark-excel-fill text-warning display-1"></i>
+        <h2 class="mt-4">هیچ داده‌ای یافت نشد</h2>
+        <p class="lead text-muted">به نظر می‌رسد هنوز فایلی بارگذاری نشده یا فایل شما خالی است.</p>
+        <a href="{{ url_for('upload_file') }}" class="btn btn-primary mt-3">
+            <i class="bi bi-upload me-2"></i> رفتن به صفحه بارگذاری
+        </a>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

@@ -1,0 +1,676 @@
+{% extends "base.html" %}
+
+{% block title %}داشبورد تحلیل بازاریابی{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="card mb-2 mt-3" >
+        <div class="card-body ">
+            <h1 class="card-title mb-0 text-center">داشبورد تحلیل بازاریابی</h1>
+                    <div class="card-subtitle ">
+
+            <div class="card mb-1 mt-2">
+                <div class="card-body">
+                    <h5 class="card-title">خلاصه مدیریتی</h5>
+                    <p class="card-text">{{ insights }}</p>
+                </div>
+                </div>
+            </div>
+            </div>
+        </div>
+    <div class="card mb-3">
+        <div class="card-body">
+            <form id="filterSortForm" action="{{ url_for('analysis') }}" method="GET" class="row g-3 align-items-center">
+                <div class="col-md-4">
+                    <label for="sort" class="form-label"><strong>مرتب‌سازی بر اساس</strong></label>
+                    <select name="sort" id="sort" class="form-select">
+                        <option value="date_desc" {% if sort == 'date_desc' %}selected{% endif %}>تاریخ (جدیدترین → قدیمی‌ترین)</option>
+                        <option value="date_asc" {% if sort == 'date_asc' %}selected{% endif %}>تاریخ (قدیمی‌ترین → جدیدترین)</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="from" class="form-label"><strong>از تاریخ</strong></label>
+                    <div class="input-group">
+                        <input type="text" name="from" id="from" class="form-control persian-date-filter" placeholder="مثال: 1404-09-02" value="{% if from_date %}{{ from_date }}{% endif %}" autocomplete="off">
+                        <button type="button" class="btn btn-outline-secondary" onclick="clearDateInput('from');" title="پاک کردن">
+                            <i class="bi bi-x-circle"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <label for="to" class="form-label"><strong>تا تاریخ</strong></label>
+                    <div class="input-group">
+                        <input type="text" name="to" id="to" class="form-control persian-date-filter" placeholder="مثال: 1404-09-26" value="{% if to_date %}{{ to_date }}{% endif %}" autocomplete="off">
+                        <button type="button" class="btn btn-outline-secondary" onclick="clearDateInput('to');" title="پاک کردن">
+                            <i class="bi bi-x-circle"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-funnel-fill me-2"></i>اعمال فیلتر</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-12">
+            <input type="text" id="metricSearch" class="form-control" placeholder="جستجو در شاخص‌ها...">
+        </div>
+    </div>
+    <ul class="nav nav-tabs mb-2" id="analysisTabs" role="tablist" style="background-color:rgb(255, 255, 255);">
+        <li class="nav-item" role="presentation">
+            <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview"
+                type="button" role="tab" aria-controls="overview" aria-selected="true"><i class="bi bi-pie-chart me-2"></i>خلاصه و نمای کلی</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="financial-tab" data-bs-toggle="tab" data-bs-target="#financial" type="button"
+                role="tab" aria-controls="financial" aria-selected="false"><i class="bi bi-currency-dollar me-2"></i>شاخص‌های مالی</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="marketing-tab" data-bs-toggle="tab" data-bs-target="#marketing" type="button"
+                role="tab" aria-controls="marketing" aria-selected="false"><i class="bi bi-megaphone me-2"></i>شاخص‌های بازاریابی</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="services-tab" data-bs-toggle="tab" data-bs-target="#services" type="button"
+                role="tab" aria-controls="services" aria-selected="false"><i class="bi bi-handshake me-2"></i>خدمات و مشتریان</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="channel-analysis-tab" data-bs-toggle="tab" data-bs-target="#channel-analysis" type="button"
+                role="tab" aria-controls="channel-analysis" aria-selected="false"><i class="bi bi-bar-chart me-2"></i>تحلیل کانال‌ها</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="all-patients-tab" data-bs-toggle="tab" data-bs-target="#all-patients" type="button"
+                role="tab" aria-controls="all-patients" aria-selected="false"><i class="bi bi-people me-2"></i>همه بیماران</button>
+        </li>
+        <li class="nav-item" role="presentation">
+            <button class="nav-link" id="all-costs-tab" data-bs-toggle="tab" data-bs-target="#all-costs" type="button"
+                role="tab" aria-controls="all-costs" aria-selected="false"><i class="bi bi-receipt me-2"></i>همه هزینه‌ها</button>
+        </li>
+    </ul>
+
+    <div class="tab-content" id="analysisTabsContent">
+        <div class="tab-pane fade show active" id="overview" role="tabpanel" aria-labelledby="overview-tab">
+            <div class="row mb-4">
+                <div class="col-md-6 col-lg-3 mb-3">
+                    <div class="card text-center h-100">
+                        <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                            <i class="bi bi-cash-stack kpi-icon"></i>
+                            <h6 class="card-subtitle mb-2 text-muted">کل درآمد</h6>
+                            <h4 class="card-title" id="kpi-total-revenue">{{ kpi.total_revenue | default('--') }}</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mb-3">
+                    <div class="card text-center h-100">
+                        <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                            <i class="bi bi-graph-up kpi-icon"></i>
+                            <h6 class="card-subtitle mb-2 text-muted">سود خالص</h6>
+                            <h4 class="card-title" id="kpi-net-profit">{{ kpi.net_profit | default('--') }}</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mb-3">
+                    <div class="card text-center h-100">
+                        <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                            <i class="bi bi-percent kpi-icon"></i>
+                            <h6 class="card-subtitle mb-2 text-muted">نرخ بازگشت سرمایه (ROI)</h6>
+                            <h4 class="card-title" id="kpi-roi">{{ kpi.roi | default('--') }}</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-3 mb-3">
+                    <div class="card text-center h-100">
+                        <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                            <i class="bi bi-person-fill kpi-icon"></i>
+                            <h6 class="card-subtitle mb-2 text-muted">تعداد بیماران یکتا</h6>
+                            <h4 class="card-title" id="kpi-unique-patients">{{ kpi.unique_patients | default('--') }}</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-lg-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">روند درآمد و هزینه ماهانه</div>
+                        <div class="card-body" style="height: 400px;">
+                            <canvas id="monthlyRevenueCostChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 mb-4">
+                    <div class="card h-100">
+                        <div class="card-header">درآمد بر اساس کانال جذب</div>
+                        <div class="card-body" style="height: 400px;">
+                            <canvas id="acquisition_channel_chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="financial" role="tabpanel" aria-labelledby="financial-tab">
+            <div class="row mb-4">
+                <div class="col-md-6 col-lg-4 mb-3", style="height:fit-content">
+                    <div class="card text-center h-100">
+                        <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                            <i class="bi bi-cash-coin kpi-icon"></i>
+                            <h6 class="card-subtitle mb-2 text-muted">میانگین ارزش ویزیت (AOV)</h6>
+                            <h4 class="card-title" id="kpi-aov">{{ kpi.aov | default('--') }}</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 mb-3", style="height:fit-content">
+                    <div class="card text-center h-100">
+                        <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                            <i class="bi bi-graph-up-arrow kpi-icon"></i>
+                            <h6 class="card-subtitle mb-2 text-muted">بازگشت هزینه تبلیغات (ROAS)</h6>
+                            <h4 class="card-title" id="kpi-roas">{{ kpi.roas | default('--') }}</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 mb-3", style="height:fit-content">
+                    <div class="card text-center h-100">
+                        <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                            <i class="bi bi-person-plus kpi-icon"></i>
+                            <h6 class="card-subtitle mb-2 text-muted">هزینه جذب مشتری (CAC)</h6>
+                            <h4 class="card-title" id="kpi-cac">{{ kpi.cac | default('--') }}</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-lg-6 mb-4", style="height: fit-content; width: 100%;">  
+                    <div class="card h-100">
+                        <div class="card-header">تفکیک هزینه بر اساس نوع</div>
+                        <div class="card-body">
+                            <canvas id="cost_type_breakdown_chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+            <!-- Marketing Insights-->
+        <div class="tab-pane fade" id="marketing" role="tabpanel" aria-labelledby="marketing-tab">
+            <div class="row mb-4">
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card text-center h-100">
+                        <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                            <i class="bi bi-arrow-repeat kpi-icon"></i>
+                            <h6 class="card-subtitle mb-2 text-muted">نسبت CLV به CAC</h6>
+                            <h4 class="card-title" id="kpi-clv-cac-ratio">{{ kpi.clv_cac_ratio | default('--') }}</h4>
+                            <p class="text-muted" id="kpi-clv-cac-status">{{ kpi.clv_cac_status | default('') }}</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card text-center h-100">
+                        <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                            <i class="bi bi-person-check kpi-icon"></i>
+                            <h6 class="card-subtitle mb-2 text-muted">نرخ بازگشت مشتریان</h6>
+                            <h4 class="card-title" id="kpi-retention-rate">{{ kpi.retention_rate | default('--') }}</h4>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 col-lg-4 mb-3">
+                    <div class="card text-center h-100">
+                        <div class="card-body d-flex flex-column justify-content-center align-items-center">
+                            <i class="bi bi-bullseye kpi-icon"></i>
+                            <h6 class="card-subtitle mb-2 text-muted">نرخ تبدیل</h6>
+                            <h4 class="card-title" id="kpi-conversion-rate">{{ kpi.conversion_rate | default('--') }}</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Marketing Insights-->
+
+
+            <div class="row">
+                <div class="col-lg-6 mb-4", style="height:fit-content">
+                    <div class="card h-100">
+                        <div class="card-header">سودآورترین خدمات</div>
+                        <div class="card-body">
+                            <canvas id="profitable_services_chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 mb-4", style="height:fit-content">
+                    <div class="card h-100">
+                        <div class="card-header">محبوب‌ترین خدمات</div>
+                        <div class="card-body">
+                            <canvas id="popular_services_chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-lg-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">تحلیل سودآوری کانال‌های جذب</h3>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>نام کانال</th>
+                                            <th>درآمد کل</th>
+                                            <th>هزینه کل</th>
+                                            <th>سود خالص</th>
+                                            <th>بازگشت سرمایه (ROI %)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="channel-profitability-table-body">
+                                        {% if kpi.channel_profitability %}
+                                            {% for channel in kpi.channel_profitability %}
+                                                <tr>
+                                                    <td>{{ channel.channel_name | default('نامشخص') }}</td>
+                                                    <td>{{ format_kpi(channel.total_revenue, "{:,.0f} ریال") }}</td>
+                                                    <td>{{ format_kpi(channel.total_cost, "{:,.0f} ریال") }}</td>
+                                                    <td>{{ format_kpi(channel.profit, "{:,.0f} ریال") }}</td>
+                                                    <td>{{ format_kpi(channel.roi, "{:.1f}%") }}</td>
+                                                </tr>
+                                            {% endfor %}
+                                        {% else %}
+                                            <tr>
+                                                <td colspan="5" class="text-center">داده‌ای برای تحلیل سودآوری کانال‌ها وجود ندارد.</td>
+                                            </tr>
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="services" role="tabpanel" aria-labelledby="services-tab">
+            <div class="row">
+                <div class="col-lg-6 mb-4", style="height:fit-content">
+                    <div class="card h-100">
+                        <div class="card-header">بیشترین مراجعات بیماران</div>
+                        <div class="card-body scrollable-list">
+                            {% if kpi.top_visitors %}
+                            <ul class="list-group list-group-flush">
+                                {% for visitor in kpi.top_visitors %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    {{ visitor.name }}
+                                    <span class="badge bg-primary rounded-pill">{{ visitor.count }} ویزیت</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                            {% else %}
+                            <p class="text-center text-muted mt-3">داده‌ای برای نمایش وجود ندارد.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6 mb-4", style="height:fit-content">
+                    <div class="card h-100">
+                        <div class="card-header">فاصله بین دو ویزیت اول (روز)</div>
+                        <div class="card-body scrollable-list">
+                            {% if kpi.visit_intervals %}
+                            <ul class="list-group list-group-flush">
+                                {% for interval in kpi.visit_intervals %}
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    {{ interval.name }}
+                                    <span class="badge bg-info rounded-pill">{{ interval.interval_days }} روز</span>
+                                </li>
+                                {% endfor %}
+                            </ul>
+                            {% else %}
+                            <p class="text-center text-muted mt-3">داده‌ای برای نمایش وجود ندارد.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-4">
+                <div class="col-lg-12", style="height:fit-content">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">آخرین بیماران ثبت شده</h3>
+                        </div>
+                        <div class="card-body p-0">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>نام بیمار</th>
+                                        <th>کد ملی</th>
+                                        <th>تاریخ</th>
+                                        <th>مجموع پرداخت</th>
+                                        <th>وضعیت</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% if recent_patients %}
+                                    {% for patient in recent_patients %}
+                                    <tr>
+                                        <td>{{ patient['patient_name'] | default('--') }}</td>
+                                        <td>{{ patient['patient_national_code'] | default('--') }}</td>
+                                        <td>{{ patient.date | jalali }}</td>
+                                        <td>{{ patient['total_payments'] | default('--') }}</td>
+                                        <td><span class="badge bg-success">{{ patient['status'] | default('--')
+                                                }}</span></td>
+                                    </tr>
+                                    {% endfor %}
+                                    {% else %}
+                                    <tr>
+                                        <td colspan="5" class="text-center">هیچ بیمار جدیدی برای نمایش وجود ندارد.</td>
+                                    </tr>
+                                    {% endif %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="all-patients" role="tabpanel" aria-labelledby="all-patients-tab">
+            <div class="card">
+                <div class="card-header">لیست کامل بیماران</div>
+                <div class="card-body">
+                    <table id="patientsTable" class="table table-striped table-bordered" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>نام بیمار</th>
+                                <th>کد ملی</th>
+                                <th>تاریخ</th>
+                                <th>مجموع پرداخت</th>
+                                <th>وضعیت</th>
+                                <th>خدمات</th>
+                                <th>توضیحات</th>
+                                <th>تاریخ ثبت</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- DataTables will populate this -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="channel-analysis" role="tabpanel" aria-labelledby="channel-analysis-tab">
+            <div class="row">
+                <div class="col-lg-12 mb-4", style="height: 600px;">
+                    <div class="card h-100">
+                        <div class="card-header">توزیع مشتریان بر اساس کانال جذب</div>
+                        <div class="card-body">
+                            <canvas id="channelCustomerDistributionChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row mt-4">
+                <div class="col-lg-12">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">تحلیل کامل کانال‌های بازاریابی</h3>
+                        </div>
+                        <div class="card-body p-0">
+                            <div class="table-responsive">
+                                <table class="table table-striped table-hover mb-0">
+                                    <thead>
+                                        <tr>
+                                            <th>نام کانال</th>
+                                            <th>تعداد مشتریان</th>
+                                            <th>درآمد کانال</th>
+                                            <th>هزینه جذب مشتری (CAC)</th>
+                                            <th>هزینه به ازای سفارش (CPO)</th>
+                                            <th>نرخ بازگشت سرمایه (ROI)</th>
+                                            <th>بازگشت هزینه تبلیغات (ROAS)</th>
+                                            <th>نرخ تبدیل (CR)</th>
+                                            <th>ارزش طول عمر مشتری (CLV)</th>
+                                            <th>میانگین ارزش سفارش (AOV)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="channel-kpis-table-body">
+                                        {% if kpi.channel_marketing_kpis %}
+                                            {% for channel_name, channel_data in kpi.channel_marketing_kpis.items() %}
+                                                <tr>
+                                                    <td>{{ channel_data.channel_name | default('نامشخص') }}</td>
+                                                    <td>{{ format_kpi(channel_data.total_customers) }}</td>
+                                                    <td>{{ format_kpi(channel_data.total_revenue, "{:,.0f} ریال") }}</td>
+                                                    <td>{{ format_kpi(channel_data.cac, "{:,.0f} ریال") }}</td>
+                                                    <td>{{ format_kpi(channel_data.cpo, "{:,.0f} ریال") }}</td>
+                                                    <td>{{ format_kpi(channel_data.roi, "{:.1f}%") }}</td>
+                                                    <td>{{ format_kpi(channel_data.roas, "{:.1f}%") }}</td>
+                                                    <td>{{ format_kpi(channel_data.cr, "{:.1f}%") }}</td>
+                                                    <td>{{ format_kpi(channel_data.clv, "{:,.0f} ریال") }}</td>
+                                                    <td>{{ format_kpi(channel_data.aov, "{:,.0f} ریال") }}</td>
+                                                </tr>
+                                            {% endfor %}
+                                        {% else %}
+                                            <tr>
+                                                <td colspan="10" class="text-center">داده‌ای برای تحلیل کانال‌ها وجود ندارد.</td>
+                                            </tr>
+                                        {% endif %}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tab-pane fade" id="all-costs" role="tabpanel" aria-labelledby="all-costs-tab">
+            <div class="card">
+                <div class="card-header">لیست کامل هزینه‌ها</div>
+                <div class="card-body">
+                    <table id="costsTable" class="table table-striped table-bordered" style="width:100%">
+                        <thead>
+                            <tr>
+                                <th>سرفصل</th>
+                                <th>نوع هزینه</th>
+                                <th>مبلغ</th>
+                                <th>تاریخ ثبت</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- DataTables will populate this -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+    var graphs = JSON.parse('{{ graphs | tojson | safe }}');
+    var kpi = JSON.parse('{{ kpi | tojson | safe }}');
+    var insights = {{ insights | tojson | safe }};
+    var recent_patients = JSON.parse('{{ recent_patients | tojson | safe }}');
+    
+    // Function to convert Persian digits to English
+    function persianToEnglish(str) {
+        if (!str) return str;
+        const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+        const englishDigits = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+        let result = str;
+        for (let i = 0; i < persianDigits.length; i++) {
+            result = result.replace(new RegExp(persianDigits[i], 'g'), englishDigits[i]);
+        }
+        return result;
+    }
+    
+    // Function to clear date input and date picker
+    function clearDateInput(inputId) {
+        const input = document.getElementById(inputId);
+        if (input) {
+            // Clear the input value
+            input.value = '';
+            
+            // Clear the date picker if it's initialized
+            if (typeof jQuery !== 'undefined' && jQuery.fn.persianDatepicker) {
+                const $input = jQuery('#' + inputId);
+                if ($input.data('persianDatepicker')) {
+                    // Destroy and reinitialize the date picker to clear its internal state
+                    $input.persianDatepicker('destroy');
+                    // Reinitialize with same settings
+                    if (inputId === 'from') {
+                        $input.persianDatepicker({
+                            format: 'YYYY-MM-DD',
+                            autoClose: true,
+                            initialValueType: 'persian',
+                            initialValue: false, // Don't set initial value
+                            onSelect: function (unix) {
+                                try {
+                                    const selectedDate = new persianDate(unix).format('YYYY-MM-DD');
+                                    const englishDate = persianToEnglish(selectedDate);
+                                    jQuery(this.el).val(englishDate);
+                                } catch (e) {
+                                    console.error('Error formatting date:', e);
+                                }
+                            }
+                        });
+                    } else if (inputId === 'to') {
+                        $input.persianDatepicker({
+                            format: 'YYYY-MM-DD',
+                            autoClose: true,
+                            initialValueType: 'persian',
+                            initialValue: false, // Don't set initial value
+                            onSelect: function (unix) {
+                                try {
+                                    const selectedDate = new persianDate(unix).format('YYYY-MM-DD');
+                                    const englishDate = persianToEnglish(selectedDate);
+                                    jQuery(this.el).val(englishDate);
+                                } catch (e) {
+                                    console.error('Error formatting date:', e);
+                                }
+                            }
+                        });
+                    }
+                }
+            }
+        }
+    }
+    
+    // Initialize Persian date picker for filter date inputs
+    function initDatePickers() {
+        // Check if libraries are loaded
+        if (typeof jQuery === 'undefined') {
+            console.log('jQuery not loaded, waiting...');
+            setTimeout(initDatePickers, 100);
+            return;
+        }
+        
+        if (typeof jQuery.fn.persianDatepicker === 'undefined') {
+            console.log('Persian date picker not loaded, waiting...');
+            setTimeout(initDatePickers, 100);
+            return;
+        }
+        
+        const fromEl = jQuery('#from');
+        const toEl = jQuery('#to');
+        
+        if (fromEl.length === 0 || toEl.length === 0) {
+            console.log('Date input fields not found, waiting...');
+            setTimeout(initDatePickers, 100);
+            return;
+        }
+        
+        console.log('Initializing date pickers...');
+        
+        try {
+            // Initialize for "from" date - minimal configuration
+            fromEl.persianDatepicker({
+                format: 'YYYY-MM-DD',
+                autoClose: true,
+                initialValueType: 'persian',
+                initialValue: false, // Don't set initial value automatically
+                onSelect: function (unix) {
+                    try {
+                        const selectedDate = new persianDate(unix).format('YYYY-MM-DD');
+                        // Ensure English digits
+                        const englishDate = persianToEnglish(selectedDate);
+                        jQuery(this.el).val(englishDate);
+                    } catch (e) {
+                        console.error('Error formatting date:', e);
+                    }
+                }
+            });
+            
+            // Initialize for "to" date - minimal configuration
+            toEl.persianDatepicker({
+                format: 'YYYY-MM-DD',
+                autoClose: true,
+                initialValueType: 'persian',
+                initialValue: false, // Don't set initial value automatically
+                onSelect: function (unix) {
+                    try {
+                        const selectedDate = new persianDate(unix).format('YYYY-MM-DD');
+                        // Ensure English digits
+                        const englishDate = persianToEnglish(selectedDate);
+                        jQuery(this.el).val(englishDate);
+                    } catch (e) {
+                        console.error('Error formatting date:', e);
+                    }
+                }
+            });
+            
+            console.log('Date pickers initialized successfully');
+        } catch (error) {
+            console.error('Error initializing date pickers:', error);
+        }
+        
+        // Ensure existing values are in correct format with English digits
+        const fromInput = document.getElementById('from');
+        const toInput = document.getElementById('to');
+        
+        if (fromInput && fromInput.value) {
+            // Convert any existing value to YYYY-MM-DD format
+            let fromValue = fromInput.value.trim();
+            // Convert Persian digits to English
+            fromValue = persianToEnglish(fromValue);
+            // If it's in DD-MM-YYYY format, convert it
+            if (/^\d{2}-\d{2}-\d{4}$/.test(fromValue)) {
+                const parts = fromValue.split('-');
+                fromValue = `${parts[2]}-${parts[1]}-${parts[0]}`;
+            }
+            // If it's in YYYY/MM/DD format, convert to YYYY-MM-DD
+            if (fromValue.includes('/')) {
+                fromValue = fromValue.replace(/\//g, '-');
+            }
+            fromInput.value = fromValue;
+        }
+        
+        if (toInput && toInput.value) {
+            // Convert any existing value to YYYY-MM-DD format
+            let toValue = toInput.value.trim();
+            // Convert Persian digits to English
+            toValue = persianToEnglish(toValue);
+            // If it's in DD-MM-YYYY format, convert it
+            if (/^\d{2}-\d{2}-\d{4}$/.test(toValue)) {
+                const parts = toValue.split('-');
+                toValue = `${parts[2]}-${parts[1]}-${parts[0]}`;
+            }
+            // If it's in YYYY/MM/DD format, convert to YYYY-MM-DD
+            if (toValue.includes('/')) {
+                toValue = toValue.replace(/\//g, '-');
+            }
+            toInput.value = toValue;
+        }
+    }
+    
+    // Try to initialize when DOM is ready
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(initDatePickers, 200);
+        });
+    } else {
+        setTimeout(initDatePickers, 200);
+    }
+</script>
+{% endblock %}
